@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basford Healthcare | Professional Home Care & Clinical Services</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        oxford: '#002147',
+                        teal: '#006877',
+                        gold: '#C5A059',
+                        slate: '#4A4A4A',
+                        platinum: '#F8F9FA'
+                    },
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif']
+                    },
+                    animation: {
+                        'fade-up': 'fadeUp 0.8s ease-out forwards',
+                        'fade-in': 'fadeIn 0.5s ease-out forwards',
+                        'reveal': 'reveal 1.2s cubic-bezier(0.77, 0, 0.175, 1) forwards',
+                    },
+                    keyframes: {
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        reveal: {
+                            '0%': { transform: 'translateY(100%)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #F8F9FA; color: #4A4A4A; scroll-behavior: smooth; }
+        .view-section { display: none; opacity: 0; }
+        .view-section.active { display: block; animation: fadeIn 0.4s ease-in forwards; }
+        .nav-link { position: relative; transition: all 0.3s ease; }
+        .nav-link::after { content: ''; position: absolute; width: 0; height: 2px; bottom: -4px; left: 0; background-color: #C5A059; transition: width 0.3s ease; }
+        .nav-link:hover::after, .nav-link.active-nav::after { width: 100%; }
+        .hero-overlay { background: linear-gradient(to right, rgba(0,33,71,1) 30%, rgba(0,33,71,0.4) 100%); }
+        .bento-card { transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+        .bento-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,33,71,0.1); }
+        .service-tab { transition: all 0.3s ease; border-left: 4px solid transparent; }
+        .service-tab.active-tab { border-left: 4px solid #C5A059; background-color: white; color: #002147; font-weight: 700; }
+        
+        .reveal-container { 
+            overflow: hidden; 
+            display: block; 
+            padding-bottom: 0.25em; 
+            margin-bottom: -0.25em; 
+        }
+        .reveal-item { display: inline-block; transform: translateY(100%); opacity: 0; }
+
+        .observe-me {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .observe-me.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Interactive List Item Motion */
+        .interactive-list-item {
+            transition: all 0.3s ease;
+        }
+        .interactive-list-item:hover {
+            transform: translateX(8px);
+            color: #002147;
+            background-color: rgba(197, 160, 89, 0.05);
+        }
+
+        /* Parallax Image Effect */
+        .parallax-wrapper {
+            overflow: hidden;
+            border-radius: 2px;
+        }
+        .parallax-img {
+            transition: transform 0.2s linear;
+            will-change: transform;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased flex flex-col min-h-screen">
+
+<header class="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-20">
+            <!-- Consolidated Brand Logo Placement -->
+            <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="app.navigate('home')">
+                <img src="https://placehold.co/200x60/002147/FFFFFF?text=Logo+Placement" alt="Basford Healthcare Logo" class="h-12 w-auto object-contain">
+            </div>
+            
+            <nav class="hidden md:flex space-x-8">
+                <button onclick="app.navigate('home')" class="nav-link active-nav text-sm font-medium text-slate hover:text-oxford">Home</button>
+                <button onclick="app.navigate('about')" class="nav-link text-sm font-medium text-slate hover:text-oxford">About Us</button>
+                <button onclick="app.navigate('services')" class="nav-link text-sm font-medium text-slate hover:text-oxford">Our Care Services</button>
+                <button onclick="app.navigate('careers')" class="nav-link text-sm font-medium text-slate hover:text-oxford">Careers</button>
+                <button onclick="app.navigate('policy')" class="nav-link text-sm font-medium text-slate hover:text-oxford">Policy</button>
+            </nav>
+            <div class="flex items-center space-x-4">
+                <button onclick="app.navigate('contact')" class="bg-oxford text-white px-5 py-2 rounded-sm text-xs font-bold hover:bg-teal transition-colors border-b-2 border-gold uppercase tracking-wider">Contact</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="flex-grow">
+    
+    <!-- HOME SECTION -->
+    <div id="view-home" class="view-section active">
+        <section class="relative bg-oxford min-h-[85vh] flex items-center overflow-hidden">
+            <div class="absolute inset-0 z-0">
+                <img src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?q=80&w=2000&auto=format&fit=crop" alt="Compassionate Care" class="w-full h-full object-cover opacity-30">
+            </div>
+            <div class="absolute inset-0 z-0 hero-overlay"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="max-w-3xl">
+                    <div class="flex items-center space-x-3 mb-6 animate-fade-in" style="animation-delay: 0.2s">
+                        <span class="h-px w-8 bg-gold"></span>
+                        <span class="text-gold font-medium tracking-widest uppercase text-xs">Professional Home Care & Clinical Excellence</span>
+                    </div>
+                    
+                    <h1 class="text-5xl md:text-6xl lg:text-7xl font-serif font-bold text-white leading-[1.3] mb-8">
+                        <span class="reveal-container">
+                            <span class="reveal-item animate-reveal" style="animation-delay: 0.4s">Dignified Care.</span>
+                        </span>
+                        <span class="reveal-container">
+                            <span class="reveal-item animate-reveal text-platinum italic font-light" style="animation-delay: 0.7s">
+                                By Professionals You Trust.
+                            </span>
+                        </span>
+                    </h1>
+                    
+                    <p class="text-lg md:text-xl text-platinum/90 mb-10 font-light leading-relaxed max-w-2xl border-l-2 border-teal/50 pl-6 animate-fade-up" style="animation-delay: 1.1s">
+                        From expert Nurse-led clinical intervention to compassionate daily support from our Care Assistants, we bridge the gap between hospital and home.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-5 animate-fade-up" style="animation-delay: 1.3s">
+                        <button onclick="app.navigate('services')" class="bg-gold text-oxford font-bold px-10 py-4 rounded-sm hover:bg-white transition-all shadow-lg">Our Care Services</button>
+                        <button onclick="app.navigate('careers')" class="bg-white/10 backdrop-blur-md border border-white/20 text-white font-medium px-10 py-4 rounded-sm hover:bg-white hover:text-oxford transition-all">Join Our Team</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- What to Expect Section -->
+        <section id="what-to-expect-home" class="py-24 bg-white overflow-hidden border-b border-gray-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row gap-20 items-center">
+                    <div class="lg:w-1/2 observe-me">
+                        <div class="relative">
+                            <div class="absolute -top-4 -left-4 w-20 h-20 bg-platinum -z-10"></div>
+                            <div class="parallax-wrapper">
+                                <img id="parallax-target" src="https://images.unsplash.com/photo-1581056771107-24ca5f033842?q=80&w=1200&auto=format&fit=crop" alt="Clinically Led Care" class="w-full h-auto rounded-sm shadow-xl grayscale-[10%] hover:grayscale-0 transition-all duration-700 parallax-img">
+                            </div>
+                            <div class="absolute -bottom-6 -right-6 bg-oxford p-6 text-white hidden md:block z-20 shadow-2xl">
+                                <p class="text-[10px] uppercase tracking-widest text-gold font-bold mb-1 text-center">Our Standard</p>
+                                <p class="font-serif text-lg italic">Clinical Integrity</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="lg:w-1/2">
+                        <span class="text-teal font-bold text-xs uppercase tracking-widest mb-4 block">The Basford Journey</span>
+                        <h2 class="font-serif font-bold text-4xl text-oxford mb-8 leading-tight">What to Expect: <br /><span class="italic font-light">Supporting Your Loved Ones</span></h2>
+                        <p class="text-slate mb-10 leading-relaxed text-lg font-light">
+                            Basford Healthcare adheres to the strictest NHS standards and regulations. Every process within our organisation from the first assessment to daily delivery is clinically-led to ensure absolute safety.
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-10">
+                            <div>
+                                <h3 class="font-bold text-oxford mb-2 text-sm uppercase tracking-wide">1. Professional Assessment</h3>
+                                <p class="text-slate text-sm leading-relaxed">A management team member will visit you and your loved one to ensure our services are a perfect match for your requirements.</p>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-oxford mb-2 text-sm uppercase tracking-wide">2. Collaborative Planning</h3>
+                                <p class="text-slate text-sm leading-relaxed">We design care plans with you, documenting every aspect of history and daily routine for complete oversight.</p>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-oxford mb-2 text-sm uppercase tracking-wide">3. Transparent Operations</h3>
+                                <p class="text-slate text-sm leading-relaxed">Our systems ensure you are always aware of the care being delivered, prioritising consistency and familiar faces.</p>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-oxford mb-2 text-sm uppercase tracking-wide">4. Constant Improvement</h3>
+                                <p class="text-slate text-sm leading-relaxed">We gather feedback to refine our approach and ensure we are supporting you in the best way possible.</p>
+                            </div>
+                        </div>
+                        <div class="mt-12">
+                            <button onclick="app.navigate('contact')" class="bg-oxford text-white px-10 py-4 rounded-sm font-bold text-xs uppercase tracking-widest hover:bg-teal transition-all shadow-lg">Arrange a Consultation</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pillars Section -->
+        <section class="py-24 bg-platinum/30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:grid-cols-3 gap-10">
+                <h2 class="font-serif font-bold text-4xl text-oxford mb-16 text-center">A Holistic Approach to Community Health</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                    <div class="group cursor-pointer bento-card bg-white p-10 rounded-sm border border-gray-100 shadow-sm" onclick="app.navigate('services')">
+                        <div class="w-12 h-12 bg-platinum rounded-full flex items-center justify-center mb-8 text-xl">⚕️</div>
+                        <h3 class="font-serif font-bold text-xl text-oxford mb-4 uppercase text-sm tracking-widest">Nurse-Led Complex Care</h3>
+                        <p class="text-slate text-sm leading-relaxed mb-6">High-dependency oversight managed by NMC registered professionals for patients with advanced medical needs.</p>
+                        <span class="text-teal font-bold text-xs uppercase tracking-widest">View Clinical Pathway →</span>
+                    </div>
+                    <div class="group cursor-pointer bento-card bg-white p-10 rounded-sm border border-gray-100 shadow-sm" onclick="app.navigate('services')">
+                        <div class="w-12 h-12 bg-platinum rounded-full flex items-center justify-center mb-8 text-xl">🏠</div>
+                        <h3 class="font-serif font-bold text-xl text-oxford mb-4 uppercase text-sm tracking-widest">Professional Home Care</h3>
+                        <p class="text-slate text-sm leading-relaxed mb-6">Reliable personal support provided by trained Care Assistants, overseen by our clinical management team.</p>
+                        <span class="text-teal font-bold text-xs uppercase tracking-widest">View Care Pathway →</span>
+                    </div>
+                    <div class="group cursor-pointer bento-card bg-white p-10 rounded-sm border border-gray-100 shadow-sm" onclick="app.navigate('services')">
+                        <div class="w-12 h-12 bg-platinum rounded-full flex items-center justify-center mb-8 text-xl">🤝</div>
+                        <h3 class="font-serif font-bold text-xl text-oxford mb-4 uppercase text-sm tracking-widest">Rehab & Mobility</h3>
+                        <p class="text-slate text-sm leading-relaxed mb-6">Structured reablement support to help individuals regain independence following hospital discharge or surgery.</p>
+                        <span class="text-teal font-bold text-xs uppercase tracking-widest">View Recovery Pathway →</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- OUR CARE SERVICES SECTION -->
+    <div id="view-services" class="view-section py-24 bg-platinum">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-16 observe-me">
+            <h2 class="font-serif font-bold text-5xl text-oxford mb-4">Our Care Offerings</h2>
+            <p class="text-slate text-lg max-w-2xl mx-auto">Providing a clinical foundation for high-quality, dignified home support.</p>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-sm shadow-xl flex flex-col lg:flex-row overflow-hidden border border-gray-100 min-h-[600px] mb-24 observe-me">
+                <!-- Navigation Sidebar -->
+                <div class="lg:w-1/4 bg-gray-50 flex flex-col border-r border-gray-100">
+                    <button class="service-tab active-tab text-left p-8 border-b border-gray-100 hover:bg-white transition-colors" onclick="app.switchTab('complex', this)">Nurse-Led Complex Care</button>
+                    <button class="service-tab text-left p-8 border-b border-gray-100 hover:bg-white transition-colors" onclick="app.switchTab('homecare', this)">Professional Home Care</button>
+                    <button class="service-tab text-left p-8 border-b border-gray-100 hover:bg-white transition-colors" onclick="app.switchTab('rehab', this)">Rehab & Mobility</button>
+                    
+                    <div class="mt-auto p-8 hidden lg:block">
+                        <div class="p-4 bg-oxford rounded-sm text-white group cursor-pointer" onclick="app.navigate('contact')">
+                            <p class="text-[10px] uppercase tracking-widest text-gold mb-2 group-hover:translate-x-1 transition-transform">Need Help?</p>
+                            <p class="text-xs leading-relaxed opacity-70 mb-4">Unsure which service is right for you? Speak with a clinician.</p>
+                            <button class="text-gold font-bold text-[10px] uppercase">Contact Us</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Area -->
+                <div class="lg:w-3/4 p-8 lg:p-14 text-slate bg-white">
+                    
+                    <!-- 1. Nurse-Led Complex Care Tab -->
+                    <div id="tab-complex" class="animate-fade-in block">
+                        <div class="flex flex-col xl:flex-row gap-12 mb-12">
+                            <div class="xl:w-3/5">
+                                <span class="text-gold font-bold text-[10px] uppercase tracking-[0.3em] mb-4 block">Clinical Specialism</span>
+                                <h3 class="font-serif font-bold text-3xl text-oxford mb-6">Nurse-Led Complex Care</h3>
+                                <p class="mb-8 leading-relaxed text-slate text-lg">
+                                    Basford Healthcare provides expert nurse-led complex care for individuals with advanced medical needs, facilitating a safe and structured transition from hospital to the home environment. Our services are strictly overseen by registered nurses who work in close collaboration with NHS multidisciplinary teams.
+                                </p>
+                            </div>
+                            <div class="xl:w-2/5">
+                                <img src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?q=80&w=800&auto=format&fit=crop" alt="Clinical Nursing" class="w-full h-48 object-cover rounded-sm grayscale-[30%] border border-gray-100 shadow-sm transition-all hover:grayscale-0 duration-500">
+                            </div>
+                        </div>
+
+                        <div class="bg-platinum/40 p-10 rounded-sm mb-12 border border-gray-100">
+                            <h4 class="text-oxford font-bold text-xs uppercase tracking-widest mb-8">Clinical Intervention Capabilities</h4>
+                            <ul class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 text-base">
+                                <li class="flex items-start p-3 rounded-sm interactive-list-item"><span class="text-gold font-bold mr-3 mt-1 text-sm">✦</span> <div>Tracheostomy care and airway management</div></li>
+                                <li class="flex items-start p-3 rounded-sm interactive-list-item"><span class="text-gold font-bold mr-3 mt-1 text-sm">✦</span> <div>PEG and enteral feeding support</div></li>
+                                <li class="flex items-start p-3 rounded-sm interactive-list-item"><span class="text-gold font-bold mr-3 mt-1 text-sm">✦</span> <div>Complex medication management</div></li>
+                                <li class="flex items-start p-3 rounded-sm interactive-list-item"><span class="text-gold font-bold mr-3 mt-1 text-sm">✦</span> <div>Wound care and dressing management</div></li>
+                                <li class="flex items-start p-3 rounded-sm interactive-list-item"><span class="text-gold font-bold mr-3 mt-1 text-sm">✦</span> <div>Catheter and continence management</div></li>
+                                <li class="flex items-start p-3 rounded-sm interactive-list-item"><span class="text-gold font-bold mr-3 mt-1 text-sm">✦</span> <div>Neurological condition support</div></li>
+                                <li class="flex items-start p-3 rounded-sm interactive-list-item"><span class="text-gold font-bold mr-3 mt-1 text-sm">✦</span> <div>Monitoring of complex conditions</div></li>
+                                <li class="flex items-start p-3 rounded-sm interactive-list-item"><span class="text-gold font-bold mr-3 mt-1 text-sm">✦</span> <div>Support following hospital discharge</div></li>
+                            </ul>
+                        </div>
+
+                        <div class="border-t border-gray-100 pt-10">
+                            <h4 class="font-serif font-bold text-2xl text-oxford mb-8">Nurse-Led Care Model</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-12 gap-y-10">
+                                <div class="flex gap-4 group cursor-default">
+                                    <span class="text-gold font-serif italic text-3xl opacity-40 group-hover:opacity-100 transition-opacity">01</span>
+                                    <div><p class="font-bold text-oxford text-sm uppercase tracking-widest mb-2">Clinical Assessment</p><p class="text-sm text-slate/80 leading-relaxed">A registered nurse conducts a comprehensive review of medical history and current health needs.</p></div>
+                                </div>
+                                <div class="flex gap-4 group cursor-default">
+                                    <span class="text-gold font-serif italic text-3xl opacity-40 group-hover:opacity-100 transition-opacity">02</span>
+                                    <div><p class="font-bold text-oxford text-sm uppercase tracking-widest mb-2">Personalised Clinical Care Plan</p><p class="text-sm text-slate/80 leading-relaxed">We develop a tailored, evidence-based care plan that provides structured clinical instructions.</p></div>
+                                </div>
+                                <div class="flex gap-4 group cursor-default">
+                                    <span class="text-gold font-serif italic text-3xl opacity-40 group-hover:opacity-100 transition-opacity">03</span>
+                                    <div><p class="font-bold text-oxford text-sm uppercase tracking-widest mb-2">Specialist Carer Training</p><p class="text-sm text-slate/80 daily leading-relaxed">Our care team receives targeted guidance and nurse-led oversight to ensure interventions are delivered safely.</p></div>
+                                </div>
+                                <div class="flex gap-4 group cursor-default">
+                                    <span class="text-gold font-serif italic text-3xl opacity-40 group-hover:opacity-100 transition-opacity">04</span>
+                                    <div><p class="font-bold text-oxford text-sm uppercase tracking-widest mb-2">Ongoing Clinical Oversight</p><p class="text-sm text-slate/80 leading-relaxed">Regular nurse-led reviews ensure that the care provided remains responsive and aligned with clinical status.</p></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Professional Home Care Tab -->
+                    <div id="tab-homecare" class="animate-fade-in hidden">
+                        <div class="flex flex-col xl:flex-row gap-16 mb-20">
+                            <div class="xl:w-2/5">
+                                <div class="relative group">
+                                    <img src="https://images.unsplash.com/photo-1508847154043-be5407fcaa5a?q=80&w=800&auto=format&fit=crop" alt="Home Care Support" class="w-full h-80 object-cover rounded-sm shadow-xl border border-gray-100 grayscale-[20%] group-hover:grayscale-0 transition-all duration-700">
+                                    <div class="absolute -bottom-4 -left-4 w-12 h-12 bg-gold/20 -z-10 group-hover:scale-125 transition-transform duration-500"></div>
+                                </div>
+                            </div>
+                            <div class="xl:w-3/5">
+                                <span class="text-gold font-bold text-xs uppercase tracking-[0.4em] mb-4 block">Domestic Excellence</span>
+                                <h3 class="font-serif font-bold text-4xl text-oxford mb-8">Professional Home Care</h3>
+                                <p class="text-xl leading-relaxed text-slate mb-10">Daily living support helping individuals remain in their own homes under clinical oversight, maintaining independence and dignity.</p>
+                                
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                    <div class="flex items-center text-base font-semibold text-oxford p-5 bg-platinum/50 border-l-4 border-gold shadow-sm hover:shadow-md transition-shadow">
+                                        <span class="text-teal font-bold mr-4 text-xl">✓</span> Personal care support
+                                    </div>
+                                    <div class="flex items-center text-base font-semibold text-oxford p-5 bg-platinum/50 border-l-4 border-gold shadow-sm hover:shadow-md transition-shadow">
+                                        <span class="text-teal font-bold mr-4 text-xl">✓</span> Medication prompting
+                                    </div>
+                                    <div class="flex items-center text-base font-semibold text-oxford p-5 bg-platinum/50 border-l-4 border-gold shadow-sm hover:shadow-md transition-shadow">
+                                        <span class="text-teal font-bold mr-4 text-xl">✓</span> Meal preparation
+                                    </div>
+                                    <div class="flex items-center text-base font-semibold text-oxford p-5 bg-platinum/50 border-l-4 border-gold shadow-sm hover:shadow-md transition-shadow">
+                                        <span class="text-teal font-bold mr-4 text-xl">✓</span> Companionship
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Spacious Detailed List Section -->
+                        <div class="mb-20">
+                            <h4 class="text-oxford font-bold text-xs uppercase tracking-[0.2em] mb-12 text-center lg:text-left">Full Support Scope</h4>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
+                                <ul class="space-y-2">
+                                    <li class="flex items-start text-base text-slate leading-relaxed border-b border-gray-50 p-4 interactive-list-item">
+                                        <span class="text-teal font-bold mr-5 text-lg">✓</span> 
+                                        <span>Personal care support (washing, dressing, grooming)</span>
+                                    </li>
+                                    <li class="flex items-start text-base text-slate leading-relaxed border-b border-gray-50 p-4 interactive-list-item">
+                                        <span class="text-teal font-bold mr-5 text-lg">✓</span> 
+                                        <span>Assistance with toileting and continence care</span>
+                                    </li>
+                                    <li class="flex items-start text-base text-slate leading-relaxed border-b border-gray-50 p-4 interactive-list-item">
+                                        <span class="text-teal font-bold mr-5 text-lg">✓</span> 
+                                        <span>Medication prompting or administration</span>
+                                    </li>
+                                    <li class="flex items-start text-base text-slate leading-relaxed border-b border-gray-50 p-4 interactive-list-item">
+                                        <span class="text-teal font-bold mr-5 text-lg">✓</span> 
+                                        <span>Meal preparation and nutritional support</span>
+                                    </li>
+                                    <li class="flex items-start text-base text-slate leading-relaxed border-b border-gray-50 p-4 interactive-list-item">
+                                        <span class="text-teal font-bold mr-5 text-lg">✓</span> 
+                                        <span>Support with mobility around the home</span>
+                                    </li>
+                                    <li class="flex items-start text-base text-slate leading-relaxed border-b border-gray-50 p-4 interactive-list-item">
+                                        <span class="text-teal font-bold mr-5 text-lg">✓</span> 
+                                        <span>Companionship and emotional support</span>
+                                    </li>
+                                </ul>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start text-base text-slate leading-relaxed border-b border-gray-50 p-4 interactive-list-item">
+                                        <span class="text-teal font-bold mr-5 text-lg">✓</span> 
+                                        <span>Assistance with shopping and errands</span>
+                                    </li>
+                                    <li class="flex items-start text-base text-slate leading-relaxed border-b border-gray-50 p-4 interactive-list-item">
+                                        <span class="text-teal font-bold mr-5 text-lg">✓</span> 
+                                        <span>Light housekeeping and laundry</span>
+                                    </li>
+                                    <li class="flex items-start text-base text-slate leading-relaxed border-b border-gray-50 p-4 interactive-list-item">
+                                        <span class="text-teal font-bold mr-5 text-lg">✓</span> 
+                                        <span>Monitoring wellbeing and condition changes</span>
+                                    </li>
+                                    <li class="flex items-start text-base text-slate leading-relaxed border-b border-gray-50 p-4 interactive-list-item">
+                                        <span class="text-teal font-bold mr-5 text-lg">✓</span> 
+                                        <span>Support attending appointments</span>
+                                    </li>
+                                    <li class="flex items-start text-base text-slate leading-relaxed border-b border-gray-50 p-4 interactive-list-item">
+                                        <span class="text-teal font-bold mr-5 text-lg">✓</span> 
+                                        <span>Encouraging independence in daily routines</span>
+                                    </li>
+                                    <li class="flex items-start text-base text-slate leading-relaxed border-b border-gray-50 p-4 interactive-list-item">
+                                        <span class="text-teal font-bold mr-5 text-lg">✓</span> 
+                                        <span>Communication with families and professionals</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Card-based Process Section -->
+                        <div class="border-t border-gray-100 pt-16">
+                            <h4 class="font-serif font-bold text-2xl text-oxford mb-10">How Our Home Care Works</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-8 mb-10">
+                                <div class="bg-platinum/50 p-8 rounded-sm border border-gray-100 flex flex-col min-h-[220px] shadow-sm hover:shadow-md transition-shadow cursor-default">
+                                    <div class="text-gold font-serif italic text-3xl mb-4">1</div>
+                                    <p class="font-bold text-oxford uppercase text-xs tracking-widest mb-4">Initial Consultation</p>
+                                    <p class="text-sm leading-relaxed text-slate/80">A detailed conversation with the client or family to understand needs, routines, and preferences.</p>
+                                </div>
+                                <div class="bg-platinum/50 p-8 rounded-sm border border-gray-100 flex flex-col min-h-[220px] shadow-sm hover:shadow-md transition-shadow cursor-default">
+                                    <div class="text-gold font-serif italic text-3xl mb-4">2</div>
+                                    <p class="font-bold text-oxford uppercase text-xs tracking-widest mb-4">Home Assessment</p>
+                                    <p class="text-sm leading-relaxed text-slate/80">A professional visit to assess the home environment, safety considerations, and exact requirements.</p>
+                                </div>
+                                <div class="bg-platinum/50 p-8 rounded-sm border border-gray-100 flex flex-col min-h-[220px] shadow-sm hover:shadow-md transition-shadow cursor-default">
+                                    <div class="text-gold font-serif italic text-3xl mb-4">3</div>
+                                    <p class="font-bold text-oxford uppercase text-xs tracking-widest mb-4">Personalised Plan</p>
+                                    <p class="text-sm leading-relaxed text-slate/80">A tailored support plan designed to maintain functional independence at every stage.</p>
+                                </div>
+                                <div class="bg-platinum/50 p-8 rounded-sm border border-gray-100 flex flex-col min-h-[220px] shadow-sm hover:shadow-md transition-shadow cursor-default">
+                                    <div class="text-gold font-serif italic text-3xl mb-4">4</div>
+                                    <p class="font-bold text-oxford uppercase text-xs tracking-widest mb-4">Carer Matching</p>
+                                    <p class="text-sm leading-relaxed text-slate/80">Staff are carefully matched and introduced to ensure compatibility and promote continuity.</p>
+                                </div>
+                            </div>
+                            <!-- Separated card for the final step -->
+                            <div class="bg-oxford/5 p-10 rounded-sm border-l-8 border-gold shadow-sm hover:bg-oxford/10 transition-colors cursor-default">
+                                <div class="flex gap-8 items-center">
+                                    <div class="text-gold font-serif italic text-4xl">5</div>
+                                    <div>
+                                        <p class="font-bold text-oxford uppercase text-sm tracking-widest mb-2">Ongoing Reviews</p>
+                                        <p class="text-sm leading-relaxed text-slate/80">Regular clinical reviews ensure the care provided continues to meet evolving needs.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Rehab & Mobility Tab -->
+                    <div id="tab-rehab" class="animate-fade-in hidden">
+                        <div class="bg-oxford p-10 lg:p-14 rounded-sm text-white mb-16 relative overflow-hidden group">
+                            <div class="absolute right-0 bottom-0 opacity-10 translate-x-1/4 translate-y-1/4 group-hover:scale-110 transition-transform duration-1000">
+                                <svg width="400" height="400" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="white" stroke-width="2" fill="none"/></svg>
+                            </div>
+                            <div class="max-w-3xl relative z-10">
+                                <span class="text-gold font-bold text-[10px] uppercase tracking-[0.3em] mb-4 block">Functional Independence</span>
+                                <h3 class="font-serif font-bold text-5xl text-white mb-8">Rehab & Mobility</h3>
+                                <p class="text-xl leading-relaxed text-platinum/90">Helping people regain independence and reduce long-term care dependency through structured reablement.</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-12 gap-y-4 mb-20">
+                            <div class="space-y-2">
+                                <h4 class="text-oxford font-bold text-xs uppercase tracking-widest mb-8">Reablement Services</h4>
+                                <ul class="space-y-1 text-base text-slate">
+                                    <li class="flex items-center p-3 rounded-sm interactive-list-item"><span class="w-2 h-2 rounded-full bg-gold mr-4"></span> Assisted walking and safe mobility practice</li>
+                                    <li class="flex items-center p-3 rounded-sm interactive-list-item"><span class="w-2 h-2 rounded-full bg-gold mr-4"></span> Transfer assistance (bed, chair, bathroom)</li>
+                                    <li class="flex items-center p-3 rounded-sm interactive-list-item"><span class="w-2 h-2 rounded-full bg-gold mr-4"></span> Strength and balance rebuilding</li>
+                                    <li class="flex items-center p-3 rounded-sm interactive-list-item"><span class="w-2 h-2 rounded-full bg-gold mr-4"></span> Post-hospital recovery support</li>
+                                    <li class="flex items-center p-3 rounded-sm interactive-list-item"><span class="w-2 h-2 rounded-full bg-gold mr-4"></span> Post-surgery rehabilitation support</li>
+                                    <li class="flex items-center p-3 rounded-sm interactive-list-item"><span class="w-2 h-2 rounded-full bg-gold mr-4"></span> Fall prevention and home mobility safety</li>
+                                </ul>
+                            </div>
+                            <div class="pt-10 lg:pt-0 space-y-2">
+                                <h4 class="text-oxford font-bold text-xs uppercase tracking-widest mb-8 md:hidden lg:block">&nbsp;</h4>
+                                <ul class="space-y-1 text-base text-slate">
+                                    <li class="flex items-center p-3 rounded-sm interactive-list-item"><span class="w-2 h-2 rounded-full bg-gold mr-4"></span> Support using mobility aids</li>
+                                    <li class="flex items-center p-3 rounded-sm interactive-list-item"><span class="w-2 h-2 rounded-full bg-gold mr-4"></span> Daily activity rebuilding</li>
+                                    <li class="flex items-center p-3 rounded-sm interactive-list-item"><span class="w-2 h-2 rounded-full bg-gold mr-4"></span> Confidence building after illness or injury</li>
+                                    <li class="flex items-center p-3 rounded-sm interactive-list-item"><span class="w-2 h-2 rounded-full bg-gold mr-4"></span> Gradual return to normal routines</li>
+                                    <li class="flex items-center p-3 rounded-sm interactive-list-item"><span class="w-2 h-2 rounded-full bg-gold mr-4"></span> Support with stair navigation</li>
+                                    <li class="flex items-center p-3 rounded-sm interactive-list-item"><span class="w-2 h-2 rounded-full bg-gold mr-4"></span> Coordination with physio/OT plans</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="border-t border-gray-100 pt-16">
+                            <div class="flex flex-col lg:flex-row gap-16 items-center">
+                                <div class="lg:w-1/2">
+                                    <h4 class="font-serif font-bold text-3xl text-oxford mb-10">Your Recovery Pathway</h4>
+                                    <div class="space-y-8 text-sm text-slate">
+                                        <div class="flex gap-6 items-start border-l-4 border-teal pl-6 group"><div class="font-bold text-oxford uppercase text-[11px] w-36 shrink-0 pt-1 group-hover:text-teal transition-colors">1. Clinical Assessment</div><p class="text-base">A nurse-led review of mobility, strength, safety, and daily living abilities.</p></div>
+                                        <div class="flex gap-6 items-start border-l-4 border-teal pl-6 group"><div class="font-bold text-oxford uppercase text-[11px] w-36 shrink-0 pt-1 group-hover:text-teal transition-colors">2. Recovery Plan</div><p class="text-base">A tailored reablement plan focused on rebuilding functional independence.</p></div>
+                                        <div class="flex gap-6 items-start border-l-4 border-teal pl-6 group"><div class="font-bold text-oxford uppercase text-[11px] w-36 shrink-0 pt-1 group-hover:text-teal transition-colors">3. Support Visits</div><p class="text-base">Practical hands-on support to rebuild mobility, physical routines, and confidence.</p></div>
+                                        <div class="flex gap-6 items-start border-l-4 border-teal pl-6 group"><div class="font-bold text-oxford uppercase text-[11px] w-36 shrink-0 pt-1 group-hover:text-teal transition-colors">4. Progress Monitoring</div><p class="text-base">Regular reviews to track physical improvement and adjust clinical support.</p></div>
+                                        <div class="flex gap-6 items-start border-l-4 border-teal pl-6 group"><div class="font-bold text-oxford uppercase text-[11px] w-36 shrink-0 pt-1 group-hover:text-teal transition-colors">5. Independence</div><p class="text-base">Gradual reduction of support as the individual regains ability to manage safely.</p></div>
+                                    </div>
+                                </div>
+                                <div class="lg:w-1/2">
+                                    <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?q=80&w=800&auto=format&fit=crop" alt="Physical Reablement" class="w-full h-auto rounded-sm grayscale shadow-xl border border-gray-100 transition-all hover:grayscale-0 duration-700">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Narrative Summary -->
+            <div class="bg-white p-12 lg:p-16 rounded-sm shadow-sm border border-gray-100 text-left observe-me">
+                <div class="max-w-4xl mx-auto">
+                    <span class="text-gold font-bold text-xs uppercase tracking-widest mb-4 block text-center lg:text-left">The Service Standard</span>
+                    <h2 class="font-serif font-bold text-4xl text-oxford mb-8 text-center lg:text-left">How We Support Your Loved Ones</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                        <div class="group cursor-default">
+                            <h4 class="font-bold text-oxford text-lg mb-3 uppercase tracking-tight group-hover:text-gold transition-colors">Clinically-Led Governance</h4>
+                            <p class="text-sm text-slate leading-relaxed">We adhere to the strictest NHS standards across every process. Every clinical decision is governed by registered professional standards and regulatory adherence.</p>
+                        </div>
+                        <div class="group cursor-default">
+                            <h4 class="font-bold text-oxford text-lg mb-3 uppercase tracking-tight group-hover:text-gold transition-colors">Professional Assessment</h4>
+                            <p class="text-sm text-slate leading-relaxed">Our management visits you for a consultation to understand personal history, ensuring our clinical services integrate perfectly into your home life.</p>
+                        </div>
+                        <div class="group cursor-default">
+                            <h4 class="font-bold text-oxford text-lg mb-3 uppercase tracking-tight group-hover:text-gold transition-colors">Collaborative Planning</h4>
+                            <p class="text-sm text-slate leading-relaxed">Care plans are built in collaboration with families, documenting daily routines and clinical requirements for complete oversight.</p>
+                        </div>
+                        <div class="group cursor-default">
+                            <h4 class="font-bold text-oxford text-lg mb-3 uppercase tracking-tight group-hover:text-gold transition-colors">Consistent Stewardship</h4>
+                            <p class="text-sm text-slate leading-relaxed">We ensure staffing consistency and gather constant feedback to evolve our clinical approach as your circumstances change.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABOUT SECTION -->
+    <div id="view-about" class="view-section">
+        <section class="py-24 bg-white overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col lg:flex-row gap-20 items-center">
+                    <!-- Branded Image Frame -->
+                    <div class="lg:w-1/2 relative observe-me">
+                        <!-- Branded Portrait Frame -->
+                        <div class="relative bg-oxford p-6 border-[12px] border-gold shadow-2xl rounded-sm">
+                            <div class="relative overflow-hidden bg-white/5 aspect-[4/5] flex items-center justify-center">
+                                <!-- Placeholder Image Inside the Branded Frame -->
+                                <img src="https://placehold.co/800x1000/002147/C5A059?text=Amanda+Ejim" alt="Amanda Ejim Placeholder" class="w-full h-full object-cover grayscale-[15%] hover:grayscale-0 transition-all duration-1000">
+                                
+                                <!-- Smaller refined Credential Card overlapping in the corner -->
+                                <div class="absolute bottom-0 right-0 bg-white p-6 shadow-xl border-t-4 border-gold min-w-[240px] z-20">
+                                    <h3 class="font-serif text-xl font-bold text-oxford mb-1 leading-tight">Amanda Ejim</h3>
+                                    <p class="text-gold font-bold text-[9px] uppercase tracking-[0.2em] mb-4">Founder & Clinical Director</p>
+                                    <div class="space-y-1.5 pt-4 border-t border-gray-100">
+                                        <p class="text-[9px] font-bold uppercase tracking-widest text-oxford/70">MSc Nursing</p>
+                                        <p class="text-[9px] font-bold uppercase tracking-widest text-oxford/70">BSc Business Mgmt</p>
+                                        <p class="text-[9px] font-bold uppercase tracking-widest text-oxford/70">NMC Registered Nurse</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- About Text Content -->
+                    <div class="lg:w-1/2 pt-16 lg:pt-0 observe-me">
+                        <span class="text-teal font-bold text-xs uppercase tracking-[0.3em] mb-4 block">The Heart of Basford</span>
+                        <h2 class="font-serif font-bold text-5xl text-oxford mb-10 leading-tight">Why Clinical <br />Community Care?</h2>
+                        <div class="space-y-8 text-slate text-lg font-light leading-relaxed">
+                            <p>"As a nurse, I have experienced first-hand the immense pressure the NHS operates under every single day. I have seen the stories behind the statistics—individuals who deserve clinical excellence but yearn for the dignity of their own front door."</p>
+                            <p>"I established my community-based services to relieve NHS pressure in a safe way. This journey is fueled by the stories I hear every day from patients who simply want to be supported at home."</p>
+                            <p class="font-serif italic text-oxford font-medium">"Providing a safer, community-centred alternative is our professional mission."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Commitment Section -->
+        <section class="py-24 bg-oxford text-white relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-12 opacity-10 pointer-events-none">
+                <span class="text-9xl font-serif">"</span>
+            </div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                <div class="observe-me mb-20">
+                    <span class="text-gold font-bold text-xs uppercase tracking-[0.4em] mb-4 block">A Heartfelt Promise</span>
+                    <h2 class="font-serif font-bold text-4xl lg:text-5xl mb-6">Our Commitment to You</h2>
+                    <div class="w-20 h-0.5 bg-gold/40 mx-auto"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-16 text-left">
+                    <div class="flex gap-6 group observe-me">
+                        <div class="flex-shrink-0 pt-1 text-gold group-hover:scale-110 transition-transform"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0l3 9h9l-7 5 3 9-8-6-8 6 3-9-7-5h9z"/></svg></div>
+                        <div>
+                            <h4 class="font-serif text-2xl font-bold mb-4 group-hover:text-gold transition-colors">Absolute Clinical Safety</h4>
+                            <p class="text-platinum/70 leading-relaxed font-light">Our commitment is to provide safe care at every point in time you are with us. We never compromise on clinical governance.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-6 group observe-me">
+                        <div class="flex-shrink-0 pt-1 text-gold group-hover:scale-110 transition-transform"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0l3 9h9l-7 5 3 9-8-6-8 6 3-9-7-5h9z"/></svg></div>
+                        <div>
+                            <h4 class="font-serif text-2xl font-bold mb-4 group-hover:text-gold transition-colors">Family-Centred Respect</h4>
+                            <p class="text-platinum/70 leading-relaxed font-light">We commit to treating your loved one as if they were our own. We lead with empathy, dignity, and deep personal stewardship.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-6 group observe-me">
+                        <div class="flex-shrink-0 pt-1 text-gold group-hover:scale-110 transition-transform"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0l3 9h9l-7 5 3 9-8-6-8 6 3-9-7-5h9z"/></svg></div>
+                        <div>
+                            <h4 class="font-serif text-2xl font-bold mb-4 group-hover:text-gold transition-colors">Expertise & Standards</h4>
+                            <p class="text-platinum/70 leading-relaxed font-light">We ensure every staff member entering your home is rigorously trained and up to date with clinical reablement standards.</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-6 group observe-me">
+                        <div class="flex-shrink-0 pt-1 text-gold group-hover:scale-110 transition-transform"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0l3 9h9l-7 5 3 9-8-6-8 6 3-9-7-5h9z"/></svg></div>
+                        <div>
+                            <h4 class="font-serif text-2xl font-bold mb-4 group-hover:text-gold transition-colors">Daily Independence</h4>
+                            <p class="text-platinum/70 leading-relaxed font-light">Our goal is to ensure you experience your daily activities with joy. We support your life routines exactly how you like to live them.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- CAREERS SECTION -->
+    <div id="view-careers" class="view-section py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center md:text-left">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20">
+                <div>
+                    <h2 class="font-serif font-bold text-5xl text-oxford mb-8">Join the Basford <span class="text-gold italic">Legacy.</span></h2>
+                    <p class="text-slate text-lg mb-8">Seeking dedicated Nurses and compassionate Care Assistants to join our community.</p>
+                </div>
+                <div class="bg-white p-10 rounded-sm shadow-2xl border border-gray-100">
+                    <h3 class="font-serif font-bold text-2xl text-oxford mb-2">Direct Application</h3>
+                    <form id="recruitment-form" onsubmit="app.handleApplication(event)" class="space-y-6">
+                        <input type="text" id="candidate-name" placeholder="Full Name *" class="w-full border-b-2 border-gray-100 py-2 focus:border-gold outline-none" required>
+                        <select id="candidate-role" class="w-full border-b-2 border-gray-100 py-2 focus:border-gold outline-none bg-white text-slate" required>
+                            <option value="">Target Role *</option>
+                            <option value="nurse">Registered Nurse</option>
+                            <option value="assistant">Care Assistant</option>
+                        </select>
+                        <div class="relative border-2 border-dashed border-gray-200 p-6 text-center rounded-sm hover:border-gold transition-colors">
+                            <input type="file" class="absolute inset-0 opacity-0 cursor-pointer" required onchange="app.handleFileChange(this)">
+                            <span id="file-label" class="text-[10px] font-bold uppercase tracking-widest text-slate">Click to Upload CV (PDF/Doc)</span>
+                        </div>
+                        <button type="submit" class="w-full bg-gold text-oxford font-bold py-4 rounded-sm hover:bg-oxford hover:text-white transition-all shadow-md uppercase text-xs tracking-widest">Upload CV & Submit Application</button>
+                    </form>
+                    <div id="application-success" class="hidden mt-8 text-center p-10 bg-platinum">
+                        <h4 class="font-serif font-bold text-oxford text-2xl mb-4 text-oxford">Application Received</h4>
+                        <p class="text-sm text-slate">Thank you, <span id="success-name" class="font-bold text-oxford"></span>. Our clinical recruitment team will be in touch.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POLICY SECTION -->
+    <div id="view-policy" class="view-section py-24 bg-platinum">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-20">
+                <span class="text-gold font-bold text-xs uppercase tracking-[0.4em] mb-4 block">Compliance & Integrity</span>
+                <h2 class="font-serif font-bold text-5xl text-oxford mb-6">Governance Framework</h2>
+                <p class="text-slate text-lg max-w-2xl mx-auto leading-relaxed">Basford Healthcare operates with absolute transparency. Our professional policies ensure the safety, privacy, and satisfaction of our community.</p>
+                <div class="w-16 h-1 bg-gold mx-auto mt-8 opacity-40"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Complaints Policy -->
+                <div class="bg-white p-10 lg:p-14 rounded-sm shadow-xl border-t-4 border-gold flex flex-col transition-all hover:shadow-2xl">
+                    <h3 class="font-serif font-bold text-3xl text-oxford mb-8">Complaints Policy</h3>
+                    <p class="text-slate mb-10 leading-relaxed text-base">
+                        We view feedback as a vital clinical tool for improvement. If our standards have not met your expectations, we provide a formal, transparent resolution process.
+                    </p>
+                    <div class="space-y-8 text-sm text-slate flex-grow mb-12">
+                        <div class="flex gap-6 items-start">
+                            <span class="text-gold font-serif italic text-2xl leading-none">01</span>
+                            <div>
+                                <p class="font-bold text-oxford uppercase text-[10px] tracking-widest mb-1">Direct Notification</p>
+                                <p class="opacity-80">Raise concerns directly with Registered Manager Amanda Ejim via clinical channels.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-6 items-start">
+                            <span class="text-gold font-serif italic text-2xl leading-none">02</span>
+                            <div>
+                                <p class="font-bold text-oxford uppercase text-[10px] tracking-widest mb-1">Formal Acknowledgment</p>
+                                <p class="opacity-80">Receipt is formally acknowledged in writing within 48 working hours.</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-6 items-start">
+                            <span class="text-gold font-serif italic text-2xl leading-none">03</span>
+                            <div>
+                                <p class="font-bold text-oxford uppercase text-[10px] tracking-widest mb-1">Resolution Timeline</p>
+                                <p class="opacity-80">Thorough investigations aim for a comprehensive resolution within 20 working days.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="app.navigate('contact')" class="w-full bg-oxford text-white font-bold py-4 rounded-sm hover:bg-gold hover:text-oxford transition-all uppercase text-[10px] tracking-[0.2em] shadow-md">Give us your feedback</button>
+                </div>
+
+                <!-- Data Protection & GDPR -->
+                <div class="bg-white p-10 lg:p-14 rounded-sm shadow-xl border-t-4 border-teal flex flex-col transition-all hover:shadow-2xl">
+                    <h3 class="font-serif font-bold text-3xl text-oxford mb-8">Data Protection Policy</h3>
+                    <p class="text-slate mb-10 leading-relaxed text-base">
+                        Your medical and personal data is governed by the strictest UK GDPR regulations. We maintain the highest tiers of confidentiality in all digital and physical records.
+                    </p>
+                    <div class="space-y-6 text-sm text-slate flex-grow mb-12">
+                        <div class="flex items-center p-4 bg-platinum/50 rounded-sm">
+                            <span class="text-teal font-bold mr-4">✦</span>
+                            <span><strong>Clinical Purpose Only:</strong> Zero data sharing for non-care activities.</span>
+                        </div>
+                        <div class="flex items-center p-4 bg-platinum/50 rounded-sm">
+                            <span class="text-teal font-bold mr-4">✦</span>
+                            <span><strong>Encrypted Systems:</strong> Clinical-grade security for all patient records.</span>
+                        </div>
+                        <div class="flex items-center p-4 bg-platinum/50 rounded-sm">
+                            <span class="text-teal font-bold mr-4">✦</span>
+                            <span><strong>Statutory Privacy Rights:</strong> Right to access, portability, and deletion.</span>
+                        </div>
+                        <div class="flex items-center p-4 bg-platinum/50 rounded-sm">
+                            <span class="text-teal font-bold mr-4">✦</span>
+                            <span><strong>ICO Registered:</strong> Full adherence to Information Commissioner standards.</span>
+                        </div>
+                    </div>
+                    <button onclick="app.navigate('contact')" class="w-full border-2 border-oxford text-oxford font-bold py-4 rounded-sm hover:bg-oxford hover:text-white transition-all uppercase text-[10px] tracking-[0.2em]">Request more information</button>
+                </div>
+            </div>
+            
+            <div class="mt-24 text-center">
+                <p class="text-[10px] text-slate/40 uppercase tracking-widest italic font-medium">Compliance Oversight: Basford Healthcare Clinical Governance Team</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTACT SECTION -->
+    <div id="view-contact" class="view-section py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center md:text-left">
+            <div class="flex flex-col lg:flex-row gap-16">
+                <div class="lg:w-1/3">
+                    <h2 class="font-serif font-bold text-4xl text-oxford mb-8">Get In Touch</h2>
+                    <div class="space-y-8 text-oxford">
+                        <!-- Manager Section -->
+                        <div>
+                            <p class="text-gold font-bold text-[10px] uppercase tracking-[0.2em] mb-1">Registered Manager & Clinical Lead</p>
+                            <p class="text-2xl font-serif">Amanda Ejim</p>
+                        </div>
+                        <!-- Inquiries Section -->
+                        <div>
+                            <p class="text-gold font-bold text-[10px] uppercase tracking-[0.2em] mb-2">Inquiries</p>
+                            <div class="space-y-3">
+                                <div>
+                                    <p class="text-[10px] font-bold uppercase text-slate/60 mb-0.5 tracking-tighter">All Inquiries</p>
+                                    <p class="text-base font-serif leading-tight">info@basfordhealthcare.co.uk</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-bold uppercase text-slate/60 mb-0.5 tracking-tighter">Accounting</p>
+                                    <p class="text-base font-serif leading-tight">accounts@basfordhealthcare.co.uk</p>
+                                </div>
+                                <div>
+                                    <p class="text-[10px] font-bold uppercase text-slate/60 mb-0.5 tracking-tighter">Recruitment</p>
+                                    <p class="text-base font-serif leading-tight">recruitment@basfordhealthcare.co.uk</p>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Telephone Section -->
+                        <div>
+                            <p class="text-gold font-bold text-[10px] uppercase tracking-[0.2em] mb-1">Telephone</p>
+                            <p class="text-lg font-serif">+44 7913 813625</p>
+                        </div>
+                        <!-- Office Section -->
+                        <div>
+                            <p class="text-gold font-bold text-[10px] uppercase tracking-[0.2em] mb-1">Headquarters</p>
+                            <p class="text-sm leading-relaxed text-slate italic">
+                                Concord House, 1 Malton Road<br>
+                                New Basford, Nottingham<br>
+                                NG7 7FF
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:w-2/3 bg-white p-12 rounded-sm shadow-xl border border-gray-100 text-left">
+                    <h3 class="font-serif font-bold text-2xl text-oxford mb-8">Send an Enquiry</h3>
+                    <form onsubmit="event.preventDefault(); alert('Enquiry received. A clinical lead will contact you shortly.');">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 text-sm text-slate">
+                            <input type="text" placeholder="Your Name" class="w-full border-b-2 border-gray-100 py-2 outline-none focus:border-gold" required>
+                            <input type="email" placeholder="Email Address" class="w-full border-b-2 border-gray-100 py-2 outline-none focus:border-gold" required>
+                        </div>
+                        <textarea rows="4" placeholder="How can we help you?" class="w-full border-2 border-gray-50 p-4 focus:border-gold outline-none mb-8 text-sm text-slate"></textarea>
+                        <button type="submit" class="bg-oxford text-white font-bold px-12 py-4 rounded-sm shadow-lg uppercase text-xs tracking-widest">Send Enquiry</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</main>
+
+<footer class="bg-oxford text-platinum py-16 border-t-8 border-gold">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center md:text-left">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+            <div class="col-span-1">
+                <div class="flex items-center mb-6 justify-center md:justify-start">
+                    <!-- Standard Footer Logo Placement -->
+                    <img src="https://placehold.co/200x60/FFFFFF/002147?text=Logo+Placement" alt="Basford Logo" class="h-10 w-auto object-contain">
+                </div>
+                <p class="text-xs opacity-60 leading-relaxed">Professional clinical nursing and compassionate home care across the community. Managed by Amanda Ejim.</p>
+                <p class="text-[10px] mt-4 opacity-40 uppercase tracking-widest">NG7 7FF, Nottingham</p>
+            </div>
+            <div>
+                <h4 class="text-gold font-bold text-[10px] uppercase tracking-widest mb-6 text-gold">Explore</h4>
+                <ul class="space-y-3 text-sm opacity-80">
+                    <li onclick="app.navigate('home')" class="cursor-pointer hover:text-gold transition-colors">Home</li>
+                    <li onclick="app.navigate('about')" class="cursor-pointer hover:text-gold transition-colors">About Us</li>
+                    <li onclick="app.navigate('services')" class="cursor-pointer hover:text-gold transition-colors">Our Care Services</li>
+                    <li onclick="app.navigate('careers')" class="cursor-pointer hover:text-gold transition-colors">Careers</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-gold font-bold text-[10px] uppercase tracking-widest mb-6 text-gold">Compliance</h4>
+                <ul class="space-y-3 text-sm opacity-80">
+                    <li>NMC Registration</li>
+                    <li>CQC Registered</li>
+                    <li onclick="app.navigate('policy')" class="cursor-pointer hover:text-gold transition-colors">Policy & GDPR</li>
+                </ul>
+            </div>
+            <div class="bg-white/5 p-6 rounded-sm border border-white/10 text-center">
+                <span class="block text-gold text-[10px] font-bold uppercase mb-2">Quality Assurance</span>
+                <div class="text-white font-serif font-bold text-xl leading-tight">Professional Standards</div>
+                <div class="text-gold font-sans font-bold text-[10px] uppercase tracking-widest mt-2">CQC Registered</div>
+            </div>
+        </div>
+        <div class="border-t border-white/10 pt-8 text-center">
+            <p class="text-[10px] opacity-40 uppercase tracking-widest">© 2026 Basford Healthcare Ltd. | Managed by Amanda Ejim (MSc Nursing)</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    const app = {
+        revealObserver: null,
+
+        navigate: function(viewId) {
+            document.querySelectorAll('.view-section').forEach(section => section.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active-nav'));
+            
+            const activeNav = Array.from(document.querySelectorAll('.nav-link')).find(l => l.getAttribute('onclick').includes(viewId));
+            if (activeNav) activeNav.classList.add('active-nav');
+
+            document.getElementById('view-' + viewId).classList.add('active');
+            window.scrollTo(0, 0);
+
+            // Re-init reveals for the specific view
+            this.initScrollReveals();
+            
+            if (viewId === 'home') {
+                this.initParallax();
+            }
+        },
+
+        switchTab: function(tabId, btn) {
+            document.querySelectorAll('.service-tab').forEach(t => t.classList.remove('active-tab'));
+            btn.classList.add('active-tab');
+            document.querySelectorAll('#tab-complex, #tab-homecare, #tab-rehab').forEach(p => p.classList.add('hidden'));
+            const activeContent = document.getElementById('tab-' + tabId);
+            activeContent.classList.remove('hidden');
+            
+            // Re-trigger scroll reveal for children of the new tab if they are marked
+            this.initScrollReveals();
+        },
+
+        initScrollReveals: function() {
+            if (this.revealObserver) this.revealObserver.disconnect();
+            const options = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+            this.revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, options);
+            document.querySelectorAll('.observe-me').forEach(el => {
+                this.revealObserver.observe(el);
+            });
+        },
+
+        initParallax: function() {
+            const target = document.getElementById('parallax-target');
+            if (!target) return;
+            
+            window.addEventListener('scroll', () => {
+                const scrolled = window.pageYOffset;
+                const offset = target.parentElement.parentElement.offsetTop;
+                const limit = target.parentElement.parentElement.offsetHeight;
+                
+                if (scrolled > offset - window.innerHeight && scrolled < offset + limit) {
+                    const val = (scrolled - offset) * 0.1;
+                    target.style.transform = `translateY(${val}px)`;
+                }
+            });
+        },
+
+        handleFileChange: function(input) {
+            const label = document.getElementById('file-label');
+            if (input.files.length > 0) label.innerText = `File: ${input.files[0].name}`;
+        },
+
+        handleApplication: function(e) {
+            e.preventDefault();
+            document.getElementById('recruitment-form').classList.add('hidden');
+            document.getElementById('application-success').classList.remove('hidden');
+            document.getElementById('success-name').innerText = document.getElementById('candidate-name').value;
+        }
+    };
+
+    document.addEventListener('DOMContentLoaded', () => { 
+        app.initScrollReveals(); 
+        app.initParallax();
+    });
+</script>
+</body>
+</html>
